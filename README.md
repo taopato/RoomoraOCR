@@ -1,67 +1,46 @@
-# Roomora OCR Service
+# Roomora OCR
 
-Roomora'nin self-hosted fis okuma servisi. Turkce market fislerinde urunleri, tekrar eden indirim satirlarini ve odenecek tutari ayiklar; ucuncu taraf OCR'a gorsel gondermez.
+Roomora'da Türkçe market fişlerini okumak için kullanılan FastAPI servisi. RapidOCR ve PP-OCRv5 Latin modeli servisin çalıştığı makinede görselden metni, ürün satırlarını, fiyatları ve fiş toplamını çıkarır. Kullanıcı, Roomora'da okunan kalemleri kontrol edip ev üyelerine paylaştırabilir.
+
+## Fiş nasıl okunuyor?
 
 ```mermaid
 flowchart LR
-    Mobile[Telefon kamerasi / galeri] --> API[Roomora Backend]
-    API --> Service[FastAPI / Roomora OCR]
-    Service --> Image[Goruntu duzeltme]
-    Image --> Model[RapidOCR]
-    Model --> Parse[Satir, fiyat ve indirim esleme]
-    Parse --> API
-    API --> Review[Kullanici onayi ve kalem paylasimi]
+    Backend["Roomora Backend"] -->|"POST /scan · görsel"| Api["FastAPI"]
+    Api --> Model["RapidOCR · OpenCV"]
+    Model --> Parse["Satır, adet, fiyat ve indirim eşleme"]
+    Parse -->|"Kalemler, toplam ve konumlar"| Backend
 ```
 
-OCR sonucu kullanici onayindan once kesin muhasebe kaydi sayilmaz. Fiyat ve indirim eslestirmesi hataliysa mobil ekranda duzeltilebilir.
+Servis önce orijinal görseli okur. Gerektiğinde yönü düzeltilmiş veya kontrastı artırılmış bir sürümü de deneyip fiş alanlarına göre sonucu seçer. Ayrıştırıcı Türkçe tutarları, miktar ve indirim satırlarını işler. Kalemlerin görsel üzerindeki konumları da yanıta eklenir.
 
-## Docker
+Backend bu servisi öncelikli OCR kaynağı olarak kullanır. Backend'de bir OCR.space anahtarı tanımlıysa, yerel servis kullanılabilir bir sonuç veremediğinde o sağlayıcıya geçebilir.
+
+## Çalıştırma
 
 ```bash
 docker build -t roomora-ocr .
-docker run --rm -p 8008:8008 roomora-ocr
+docker run --rm -p 127.0.0.1:8008:8008 roomora-ocr
 ```
 
-Bu servis ücretsiz ve yerel çalışan `RapidOCR` + `PP-OCRv5 Latin mobile`
-modellerini kullanarak fiş fotoğrafından:
+Python 3.10 ile geliştirmek için ayrı bir sanal ortam açıp bağımlılıkları yükleyin. Kullanılan model ve Python sürümü [Dockerfile](Dockerfile) içinde tanımlıdır.
 
-- ham metin
-- tarih
-- toplam
-- ürün kalemleri
-- fiyat kutuları
-
-çıkarmayı hedefler.
-
-Görüntüler üçüncü taraf bir OCR servisine gönderilmez. Normal ve kontrastlı
-görüntüler fiş alanlarının bütünlüğüne göre karşılaştırılır; yan çekilmiş
-fişlerin yönü otomatik düzeltilir. Para ayrıştırma hem `1.411,00` hem de
-`1,411.00` biçimini destekler ve vergi oranlarını ürün fiyatı saymaz.
-
-## Kurulum
-
-```powershell
-cd C:\EvArkadasimProje\GitHubRepos\EvArkadasimOcr
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn main:app --host 127.0.0.1 --port 8008
+```bash
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --host 127.0.0.1 --port 8008
 ```
 
-## Sağlık kontrolü
-
-```powershell
+```bash
 curl http://127.0.0.1:8008/health
+curl -F "file=@receipt.jpg" http://127.0.0.1:8008/scan
 ```
-
-Backend bu servis açıkken önce buraya gider. Servis kapalıysa mevcut OCR fallback'i devreye girer.
 
 ## Test
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe benchmarks\evaluate.py --engine production
+```bash
+python -m unittest discover -s tests -v
 ```
 
-Benchmark verileri repoya eklenmez. Ayrıntılar için `benchmarks/README.md`
-dosyasına bakın.
+Ayrıştırma doğruluğunu kendi örneklerinizle karşılaştırmak için [benchmark kılavuzuna](benchmarks/README.md) bakın.
+
+[Roomora Backend](https://github.com/taopato/RoomoraBackend) · [Roomora Mobile](https://github.com/taopato/RoomoraMobile)
