@@ -23,7 +23,7 @@ docker build -t roomora-ocr .
 docker run --rm -p 127.0.0.1:8008:8008 roomora-ocr
 ```
 
-Python 3.10 ile geliştirmek için ayrı bir sanal ortam açıp bağımlılıkları yükleyin. Kullanılan model ve Python sürümü [Dockerfile](Dockerfile) içinde tanımlıdır.
+Python 3.12 ile geliştirmek için ayrı bir sanal ortam açıp bağımlılıkları yükleyin. Kullanılan model ve Python sürümü [Dockerfile](Dockerfile) içinde tanımlıdır.
 
 ```bash
 python -m pip install -r requirements.txt
