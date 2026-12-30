@@ -16,6 +16,15 @@ Servis önce orijinal görseli okur. Gerektiğinde yönü düzeltilmiş veya kon
 
 Backend bu servisi öncelikli OCR kaynağı olarak kullanır. Backend'de bir OCR.space anahtarı tanımlıysa, yerel servis kullanılabilir bir sonuç veremediğinde o sağlayıcıya geçebilir.
 
+## Kullanılanlar
+
+| Alan | Teknoloji |
+| --- | --- |
+| Servis | Python 3.12, FastAPI, Uvicorn |
+| Metin okuma | RapidOCR, PP-OCRv5 Latin modeli, ONNX Runtime |
+| Görüntü işleme | OpenCV, NumPy |
+| Yayın | Docker, GitHub Actions |
+
 ## Çalıştırma
 
 ```bash
